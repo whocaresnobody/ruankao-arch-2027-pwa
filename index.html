@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="软考架构2027">
+<meta name="theme-color" content="#133733">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>2027 软考《系统架构设计师》随身工作台 v5.0 · 手机+Mac多端云同步 / 150道真题 / 12册全书秒搜</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f8f5; --ink: #152d2a; --muted: #526863; --panel: #ffffff;
+    --subtle: #ebf1ed; --line: #cdd8d1; --accent: #0b6b58; --gold: #bc7f1e;
+    --danger: #c43c2d; --wash: #e1efe7; --head: #133733; --radius: 10px;
+    --reader-size: 15px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101a18; --ink: #e7f2ed; --muted: #9ab0a8; --panel: #172622;
+      --subtle: #1f332e; --line: #2f4740; --accent: #5ad3b4; --gold: #f0bc68;
+      --danger: #f27c6e; --wash: #213a32; --head: #0c221f;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 14.5px/1.6 "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 40px); }
+  header {
+    background: var(--head); color: #f7faf7;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 0 15px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .head-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font: 700 clamp(18px, 2.3vw, 27px)/1.3 "Songti SC", "STSong", serif; }
+  header p { margin: 4px 0 0; color: #c4dad2; font-size: 12.8px; }
+  .sync-pill {
+    appearance: none; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
+    color: #fff; border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 12.5px;
+    font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; }
+  .sync-dot.ok { background: #34d399; }
+  .sync-dot.pend { background: #fbbf24; }
+  .sync-dot.err { background: #f87171; }
+
+  .nav-bar { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+  nav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .nbtn {
+    appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted);
+    font: inherit; font-weight: 600; font-size: 13.5px; padding: 8px 12px; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    touch-action: manipulation; position: relative; z-index: 25;
+  }
+  .nbtn > span { pointer-events: none; }
+  .nbtn:hover { background: var(--subtle); color: var(--ink); }
+  .nbtn[aria-selected="true"] { background: var(--wash); color: var(--accent); border-color: var(--accent); }
+
+  /* 手机端 (<768px) 自动切换为原生感底部固定 Tab 栏 + 大触控区 */
+  @media (max-width: 767px) {
+    header p { display: none; }
+    .nav-bar {
+      position: fixed; top: auto; bottom: 0; left: 0; right: 0;
+      border-bottom: 0; border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -3px 14px rgba(0,0,0,0.08);
+    }
+    .nav-bar .wrap { padding: 0 4px; }
+    nav { justify-content: space-around; gap: 2px; padding: 5px 0; }
+    .nbtn {
+      flex: 1; flex-direction: column; justify-content: center; gap: 2px;
+      padding: 6px 2px; font-size: 11px; border-radius: 6px; min-height: 48px;
+    }
+    .nbtn .ni { font-size: 16px; line-height: 1; }
+    .nbtn .ndesk { display: none; }
+    main { padding: 14px 0 calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+    .card { padding: 14px !important; margin-bottom: 12px !important; }
+    .opt-btn { min-height: 44px; padding: 11px 12px !important; font-size: 14px !important; }
+  }
+  @media (min-width: 768px) {
+    .nbtn .nmob { display: none; }
+  }
+
+  main { padding: 20px 0 54px; }
+  [hidden] { display: none !important; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .mod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 9px; margin-top: 12px; }
+  .mod-box { background: var(--subtle); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 12.3px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(290px, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 880px) { .split { grid-template-columns: 1fr; } }
+  .klbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kval { font-size: 21px; font-weight: 700; margin: 3px 0; }
+  .kval.ok { color: var(--accent); }
+  .kval.gold { color: var(--gold); }
+  .ptrack { height: 8px; background: var(--subtle); border-radius: 999px; overflow: hidden; margin: 6px 0 0; }
+  .pfill { height: 100%; background: var(--accent); transition: width 0.2s; }
+  .wk-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); cursor: pointer; }
+  .wk-item:last-child { border-bottom: 0; }
+  .wk-item input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+  .wk-item.done span { text-decoration: line-through; color: var(--muted); }
+  .q-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+  .q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .q-title { font-weight: 700; flex: 1; min-width: 220px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    appearance: none; text-align: left; font: inherit; font-size: 13.8px;
+    padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--subtle); color: var(--ink); cursor: pointer;
+  }
+  .opt-btn:hover { border-color: var(--accent); }
+  .opt-btn.correct { background: var(--wash); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .opt-btn.wrong { background: rgba(196, 60, 45, 0.14); border-color: var(--danger); color: var(--danger); }
+  .q-exp { margin-top: 10px; padding: 10px 13px; background: var(--subtle); border-left: 3px solid var(--accent); border-radius: 0 7px 7px 0; font-size: 13px; }
+  textarea, input[type="text"], input[type="password"], input[type="url"] {
+    width: 100%; font: 14.2px/1.65 "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  textarea { resize: vertical; }
+  textarea:focus, select:focus, input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  select, .btn {
+    font: inherit; font-size: 13.2px; padding: 8px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--subtle); color: var(--ink); cursor: pointer; font-weight: 600;
+  }
+  .btn.pri { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn-btn { border-color: var(--danger); color: var(--danger); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--wash); color: var(--accent); white-space: nowrap; }
+  .tag.warn { background: rgba(188, 127, 30, 0.16); color: var(--gold); }
+  .tag.err { background: rgba(196, 60, 45, 0.16); color: var(--danger); }
+  .kw-chip { display: inline-block; margin: 3px 5px 3px 0; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .kw-hit { background: var(--wash); color: var(--accent); border: 1px solid var(--accent); }
+  .kw-miss { background: rgba(196, 60, 45, 0.12); color: var(--danger); border: 1px dashed var(--danger); }
+
+  /* 内置 12 册手机阅读器排版样式 */
+  .reader-body { font-size: var(--reader-size); line-height: 1.72; }
+  .reader-body .md-h2 { font-size: 1.25em; color: var(--accent); border-bottom: 2px solid var(--line); padding-bottom: 6px; margin: 20px 0 10px; }
+  .reader-body .md-h3 { font-size: 1.12em; border-left: 4px solid var(--accent); padding-left: 9px; margin: 16px 0 8px; }
+  .reader-body .md-h4 { font-size: 1.02em; color: var(--gold); margin: 12px 0 6px; }
+  .reader-body .md-p { margin: 0 0 10px; }
+  .reader-body .md-ul, .reader-body .md-ol { margin: 6px 0 12px; padding-left: 20px; }
+  .reader-body li { margin-bottom: 5px; }
+  .reader-body code { background: var(--subtle); padding: 1px 5px; border-radius: 4px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.9em; word-break: break-word; }
+  .reader-body .md-pre { background: var(--subtle); border: 1px solid var(--line); padding: 11px 13px; border-radius: 8px; overflow-x: auto; font-size: 0.86em; line-height: 1.5; }
+  .reader-body .md-pre code { background: transparent; padding: 0; }
+  .reader-body .md-quote { margin: 10px 0; padding: 10px 14px; background: var(--subtle); border-left: 4px solid var(--gold); border-radius: 0 8px 8px 0; font-size: 0.95em; }
+  .reader-body .md-hr { border: 0; border-top: 1px dashed var(--line); margin: 18px 0; }
+  .tbl-scroll { width: 100%; overflow-x: auto; margin: 10px 0 14px; -webkit-overflow-scrolling: touch; }
+  .tbl-scroll table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.9em; }
+  .tbl-scroll th, .tbl-scroll td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .tbl-scroll th { background: var(--subtle); font-weight: 700; }
+  mark { background: rgba(234, 179, 8, 0.35); color: inherit; padding: 0 2px; border-radius: 3px; }
+</style>
+<script>
+// 零延迟首屏头部 Tab 切换器：不等题库/书籍大图脚本下载完，首屏渲染第 1 毫秒即可点击切换全部 6 个功能舱！
+window.rkSwitch = function(target) {
+  var btns = document.querySelectorAll('.nbtn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].setAttribute('aria-selected', btns[i].getAttribute('data-tab') === target ? 'true' : 'false');
+  }
+  var ids = ['plan', 'quiz', 'cases', 'essay', 'reader', 'sync'];
+  for (var j = 0; j < ids.length; j++) {
+    var el = document.getElementById('tab-' + ids[j]);
+    if (el) {
+      if (ids[j] === target) { el.removeAttribute('hidden'); el.style.display = 'block'; }
+      else { el.setAttribute('hidden', ''); el.style.display = 'none'; }
+    }
+  }
+  try { window.scrollTo(0, 0); } catch (e) {}
+};
+</script>
+</head>
+<body>
+<noscript>
+  <div style="background:#b91c1c;color:#fff;padding:12px 16px;font-size:13.5px;font-weight:700;text-align:center">
+    ⚠️ 检测到当前在苹果「文件 App 预览框」内打开（苹果系统在此预览框内禁用了所有按钮点击）！请直接用手机相机扫二维码在 Safari 浏览器中打开网页版！
+  </div>
+</noscript>
+<header>
+  <div class="wrap head-row">
+    <div>
+      <h1>2027 软考《系统架构设计师》随身云同步工作台 v5.3</h1>
+      <p>手机外网 PWA 极速秒开 × Mac/手机双向自动云同步 × AB双卷 150 道真题 × 8 大案例批改 × 13 册全书内置秒搜</p>
+    </div>
+    <button type="button" class="sync-pill" id="top-sync-btn" onclick="window.rkSwitch('sync')" title="打开多端云同步设置与立即同步">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span id="sync-status-txt">本地已保存 · 配置云同步</span>
+    </button>
+  </div>
+</header>
+
+<div class="nav-bar">
+  <div class="wrap">
+    <nav role="tablist">
+      <button type="button" class="nbtn" role="tab" aria-selected="true" data-tab="plan" onclick="window.rkSwitch('plan')">
+        <span class="ni">📅</span><span class="nmob">必练</span><span class="ndesk">1. 必练清单 &amp; 16周打卡</span>
+      </button>
+      <button type="button" class="nbtn" role="tab" aria-selected="false" data-tab="quiz" onclick="window.rkSwitch('quiz')">
+        <span class="ni">✍️</span><span class="nmob">150题</span><span class="ndesk">2. AB双卷150题 &amp; 错题本</span>
+      </button>
+      <button type="button" class="nbtn" role="tab" aria-selected="false" data-tab="cases" onclick="window.rkSwitch('cases')">
+        <span class="ni">⚖️</span><span class="nmob">案例</span><span class="ndesk">3. 8套案例真题自动批改</span>
+      </button>
+      <button type="button" class="nbtn" role="tab" aria-selected="false" data-tab="essay" onclick="window.rkSwitch('essay')">
+        <span class="ni">📝</span><span class="nmob">论文</span><span class="ndesk">4. 论文模拟 &amp; 5套范文</span>
+      </button>
+      <button type="button" class="nbtn" role="tab" aria-selected="false" data-tab="reader" onclick="window.rkSwitch('reader')">
+        <span class="ni">📖</span><span class="nmob">13册书</span><span class="ndesk">5. 十三册全书阅读 &amp; 秒搜</span>
+      </button>
+      <button type="button" class="nbtn" role="tab" aria-selected="false" data-tab="sync" onclick="window.rkSwitch('sync')">
+        <span class="ni">☁️</span><span class="nmob">云同步</span><span class="ndesk">6. 手机/Mac云同步中心</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- TAB 1: DRILLS & 16-WEEK TRACKER -->
+  <section id="tab-plan">
+    <div class="grid3">
+      <div class="card" style="margin:0">
+        <div class="klbl">随身全真题库（支持地铁离线刷）</div>
+        <div class="kval ok">AB双卷 · 150 题</div>
+        <div style="font-size:12.3px;color:var(--muted)">A卷75道核心母题 + B卷75道2024–2026机考历年真题，手机主屏秒开</div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="klbl">内置百科全书与案例/论文库</div>
+        <div class="kval">12册书 + 8案例 + 5范文</div>
+        <div style="font-size:12.3px;color:var(--muted)">无需单独打开外部 .md 文件，手机直接在第5舱阅读全文与搜索考点</div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="klbl">手机 ↔ Mac 外网双向进度同步</div>
+        <div class="kval gold">三通道无冲突合并</div>
+        <div style="font-size:12.3px;color:var(--muted)">支持 GitHub 私密 Gist / 国内 5G 云函数接口 / 微信同步码一键合并</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong>🔴 你真正需要亲手练透的「八大高回报刻意练习任务」</strong>
+        <span id="drill-stat" class="tag">0 / 8 项已达标</span>
+      </div>
+      <div class="ptrack" style="margin-bottom:12px"><div class="pfill" id="drill-bar" style="width:0%"></div></div>
+      <div id="drill-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong>📅 16 周备考 + 软著并行申报通关进度表</strong>
+        <span id="wk-stat" style="font-weight:700;color:var(--accent)">0 / 16</span>
+      </div>
+      <div class="ptrack" style="margin-bottom:14px"><div class="pfill" id="wk-bar" style="width:0%"></div></div>
+      <div id="wk-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 150 QUESTIONS + WRONG NOTEBOOK -->
+  <section id="tab-quiz" hidden>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <strong>《综合知识》AB 双套全真 75 题机考卷（共 150 题 · 单卷 ≥45 及格）</strong>
+          <div style="font-size:12.5px;color:var(--muted)">手机通勤点选即判分并自动汇入错题本；联网时自动同步至 Mac！</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
+          <select id="paper-sel" aria-label="选择试卷" style="border-color:var(--accent);font-weight:700;flex:1;min-width:190px">
+            <option value="A">A卷：核心母题标准卷 (75题)</option>
+            <option value="B">B卷：2024–2026机考历年真题卷 (75题)</option>
+            <option value="ALL">AB合卷全量题库 (150题)</option>
+          </select>
+          <select id="cat-filter" aria-label="按知识模块筛选题目" style="flex:1;min-width:170px"></select>
+          <strong id="q-timer-disp" style="font-size:15px;font-family:monospace;padding:6px 9px;background:var(--subtle);border-radius:6px">95:00</strong>
+          <button type="button" class="btn pri" id="q-timer-btn">计时</button>
+          <span id="quiz-score" class="tag" style="font-size:13px;padding:6px 11px">0 / 75 分</span>
+          <button type="button" class="btn warn-btn" id="wrong-only-btn">错题本 (0)</button>
+          <button type="button" class="btn" id="quiz-reset">重做本卷</button>
+        </div>
+      </div>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)">展开查看九大知识模块得分率诊断条</summary>
+        <div class="mod-grid" id="mod-stats"></div>
+      </details>
+    </div>
+    <div id="quiz-box"></div>
+  </section>
+
+  <!-- TAB 3: 8 CASE AUTO-GRADERS -->
+  <section id="tab-cases" hidden>
+    <div class="card">
+      <div style="margin-bottom:10px">
+        <strong>《案例分析》8 套 25 分历年真题与必考母题自动踩点批改舱</strong>
+        <div style="font-size:12.5px;color:var(--muted)">手机上可随时审题思考或看示范答案背采分词；电脑上可练习 32 分钟分点敲字！</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="case-sel" style="flex:1;min-width:220px"></select>
+        <button type="button" class="btn pri" id="case-grade-btn">按采分词批改估分</button>
+        <button type="button" class="btn" id="case-fill-demo">查看/填入满分示范</button>
+      </div>
+    </div>
+    <div id="case-stem" class="card" style="font-size:13.8px;line-height:1.68"></div>
+    <div id="case-questions"></div>
+    <div id="case-report" class="card" hidden></div>
+  </section>
+
+  <!-- TAB 4: ESSAY SIMULATOR & 5 SAMPLE ESSAYS -->
+  <section id="tab-essay" hidden>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <strong>下午场 120 分钟论文模拟舱 &amp; 5 套 2,500 字满分成品范文随身背诵舱</strong>
+        <div style="font-size:12.5px;color:var(--muted)">手机端点击右侧“一键载入成品范文”即可在地铁上随时精读背诵你的 5 套专属定制论文！</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong id="timer-disp" style="font-size:18px;font-family:monospace;padding:4px 10px;background:var(--subtle);border-radius:6px">120:00</strong>
+        <button type="button" class="btn pri" id="timer-btn">开始计时</button>
+        <button type="button" class="btn" id="timer-rst">重置</button>
+        <button type="button" class="btn" id="export-essay">导出MD</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card" style="margin:0">
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-weight:600;font-size:13px;flex-wrap:wrap;gap:4px">
+            <label for="es-title">模拟练习论文题目</label>
+            <span id="abs-badge" class="tag warn">摘要 0 字</span>
+          </div>
+          <input type="text" id="es-title" value="论面向安全关键实时系统的软件架构设计与可靠性保障" style="font-weight:700;margin-bottom:10px">
+          <textarea id="es-abs" rows="5" placeholder="300字黄金摘要区..."></textarea>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-weight:600;font-size:13px;flex-wrap:wrap;gap:4px">
+            <label for="es-body">论文正文（四段式高分结构）</label>
+            <span id="body-badge" class="tag warn">正文 0 字</span>
+          </div>
+          <textarea id="es-body" rows="18" placeholder="2200~2550字论文正文区..."></textarea>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0">
+        <label for="tpl-sel" style="display:block;font-weight:700;margin-bottom:8px">五套定制母版与成品范文载入器</label>
+        <select id="tpl-sel" style="width:100%;margin-bottom:10px">
+          <option value="0">母版1：高可靠安全关键实时系统 (SOA+摩擦圆双通道)</option>
+          <option value="1">母版2：事件驱动智能研发归因与AIOps平台 (EDA+WAL租约)</option>
+          <option value="2">母版3：多模态数采数据湖与湖仓一体架构 (Iceberg+管道剪枝)</option>
+          <option value="3">母版4：云边协同与高并发微服务演进重构 (绞杀者+分流减压兜底)</option>
+          <option value="4">母版5【2026新风向】：基于RAG与六边形架构的知识归因及幻觉治理</option>
+        </select>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <button type="button" class="btn pri" id="load-sample-essay" style="flex:1">一键载入 2500 字成品范文阅读/改写</button>
+          <button type="button" class="btn" id="clear-essay">清空闭卷默写</button>
+        </div>
+        <div id="tpl-outline" style="font-size:13px;line-height:1.65;background:var(--subtle);padding:12px 14px;border-radius:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: BUILT-IN 12-VOLUME OFFLINE MOBILE READER & FULL-TEXT SEARCH -->
+  <section id="tab-reader" hidden>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <strong>📖 十二册通关百科全书内置离线阅读器（手机无需下载外部 .md，随时全文秒搜！）</strong>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn" id="font-dec" title="缩小字号">A-</button>
+          <button type="button" class="btn" id="font-inc" title="放大字号">A+</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="book-sel" style="flex:1.4;min-width:220px;font-weight:700;border-color:var(--accent)"></select>
+        <input type="text" id="book-search" placeholder="🔍 全套12册秒搜考点（如：海明码、六边形、基因法、SM4、租房补贴）..." style="flex:1;min-width:210px">
+      </div>
+      <div id="search-results" style="margin-top:12px" hidden></div>
+    </div>
+
+    <article class="card reader-body" id="book-content"></article>
+  </section>
+
+  <!-- TAB 6: MULTI-DEVICE CLOUD SYNC CENTER & LOCAL PDF LINKS -->
+  <section id="tab-sync" hidden>
+    <div class="card">
+      <h3 style="margin-top:0">☁️ 手机（外网 4G/5G）↔ Mac 双向实时进度云同步中心</h3>
+      <p style="font-size:13.2px;color:var(--muted);margin-top:0">
+        采用<strong>按条目时间戳智能无冲突合并（CRDT 思想）</strong>：你在地铁上用手机刷的 20 道真题与错题本，以及回家在 Mac 上勾选的打卡和写的论文草稿，点击同步（或开启自动同步）会自动双向合并，<strong>绝不互相覆盖丢失</strong>！所有密钥仅保存在你本人设备本地浏览器中。
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button type="button" class="btn pri" id="icloud-save-btn">☁️ 保存进度到 iCloud 云盘同步档</button>
+        <button type="button" class="btn pri" id="icloud-load-btn" style="background:var(--gold);border-color:var(--gold)">📂 从 iCloud 云盘读取合并进度</button>
+        <input type="file" id="icloud-file-in" accept=".json,application/json" hidden>
+        <button type="button" class="btn" id="sync-now-btn">🔄 Gist/云接口自动同步</button>
+        <button type="button" class="btn" id="copy-pair-btn">📱 复制手机配对链接</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;padding:0 8px">
+          <input type="checkbox" id="auto-sync-chk" checked style="width:16px;height:16px;accent-color:var(--accent)"> 自动后台同步
+        </label>
+      </div>
+      <div style="font-size:12.3px;color:var(--accent);margin-bottom:10px;font-weight:600">
+        💡 苹果免配置直通：你的 Mac《文稿》目录已自动开启 Apple iCloud 云盘（云上贵州国内 5G 满速同步）！直接点上方「保存到 iCloud 云盘 / 从 iCloud 云盘读取合并」选择本目录的 <code>ruankao_sync_progress.json</code>，零账号零 Token 即可跨网双向合并！
+      </div>
+      <div id="sync-msg" style="font-size:13px;padding:10px 12px;background:var(--subtle);border-radius:8px;margin-bottom:16px">
+        当前状态：未绑定云端（进度已安全保存在当前设备本地存储）。请在下方任选一种方式开启跨端同步：
+      </div>
+
+      <div class="split">
+        <div style="background:var(--subtle);padding:15px;border-radius:9px;border:1px solid var(--line)">
+          <strong>方式 A（零成本免服务器首选）：GitHub 私密 Gist 云同步</strong>
+          <p style="font-size:12.3px;color:var(--muted);margin:5px 0 10px">
+            只需在 GitHub Settings → Personal access tokens 生成一个<strong>仅勾选 <code>gist</code> 权限</strong>的 Token 填入下方，点击“自动创建新私密 Gist”即可生成专属同步仓；随后把生成的配对串发给手机粘贴一次即永久打通！
+          </p>
+          <div style="margin-bottom:8px">
+            <label style="font-size:12px;font-weight:700">1. GitHub Gist Token（仅存本机 localStorage）</label>
+            <input type="password" id="gist-token" placeholder="ghp_... 或 github_pat_...">
+          </div>
+          <div style="margin-bottom:10px">
+            <label style="font-size:12px;font-weight:700">2. 私密 Gist ID（首次可留空点右侧自动创建）</label>
+            <div style="display:flex;gap:6px;margin-top:4px">
+              <input type="text" id="gist-id" placeholder="首次留空点右侧自动创建 →">
+              <button type="button" class="btn" id="create-gist-btn" style="white-space:nowrap">自动创建私密Gist</button>
+            </div>
+          </div>
+          <button type="button" class="btn pri" id="save-gist-cfg">保存 Gist 同步配置并立即同步</button>
+        </div>
+
+        <div style="background:var(--subtle);padding:15px;border-radius:9px;border:1px solid var(--line)">
+          <strong>方式 B（国内 5G 免代理秒连）：自定义 Worker / 云函数 KV 接口</strong>
+          <p style="font-size:12.3px;color:var(--muted);margin:5px 0 10px">
+            若手机蜂窝网直连 GitHub API 偶发波动，可部署随包附赠的 35 行 <code>cloudflare_kv_sync_worker.js</code>（或任意支持 GET/PUT JSON 的私有云函数 URL）：
+          </p>
+          <div style="margin-bottom:8px">
+            <label style="font-size:12px;font-weight:700">自定义同步接口 URL（选填，填了优先走此通道）</label>
+            <input type="url" id="custom-sync-url" placeholder="https://your-sync.workers.dev/state">
+          </div>
+          <div style="margin-bottom:10px">
+            <label style="font-size:12px;font-weight:700">接口访问口令 Secret Header（Bearer Token）</label>
+            <input type="password" id="custom-sync-key" placeholder="自定义一串强口令">
+          </div>
+          <button type="button" class="btn" id="save-custom-cfg">保存自定义接口并同步</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">💬 方式 C（零账号 2 秒兜底）：微信「文件传输助手」离线同步码导出 / 合并</h3>
+      <p style="font-size:12.8px;color:var(--muted);margin-top:0">
+        完全不想配 Token？在电脑上点“生成并复制同步码”发到微信文件传输助手，手机打开本页粘贴进下方点“合并导入进度”，2 秒无损合并全部答题、错题本与打卡！
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <button type="button" class="btn pri" id="export-code-btn">📤 生成并复制当前进度同步码</button>
+        <button type="button" class="btn" id="import-code-btn">📥 粘贴并智能合并另一端同步码</button>
+      </div>
+      <textarea id="sync-code-box" rows="3" placeholder="生成的同步码或从微信粘贴过来的另一端同步码/配对串显示在此..."></textarea>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">📂 本机 Mac 专用：中国版权保护中心 R11 软著 3 份直传 A4 PDF 包</h3>
+      <ul style="line-height:2;font-size:13.5px;margin:0;padding-left:18px">
+        <li><a href="./R11_CPCC_直传PDF成品包/01_源程序鉴别材料_智能驾驶生成式轨迹动力学安全评估与归因分析系统V1.0.pdf">01_源程序鉴别材料_...V1.0.pdf（28页 A4 / 1,386行零空行脱敏源码）</a></li>
+        <li><a href="./R11_CPCC_直传PDF成品包/02_软件操作说明书_智能驾驶生成式轨迹动力学安全评估与归因分析系统V1.0.pdf">02_软件操作说明书_...V1.0.pdf（16页 A4 / 架构图+6张高清实测截图）</a></li>
+        <li><a href="./R11_CPCC_直传PDF成品包/03_非职务软件开发保证书_打印手写签字模板.pdf">03_非职务软件开发保证书_打印手写签字模板.pdf（1页 A4）</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+
+<script>
+(function() {
+  let paperA = [], paperB = [], allQuestions = [], allCases = [], allEssays = [], BOOKS = [];
+  let bankHydrated = false, booksHydrated = false;
+
+  function switchTab(target) {
+    if (window.rkSwitch) window.rkSwitch(target);
+  }
+
+  // Unified State with Per-Key Timestamps for Conflict-Free Two-Way Merge!
+  const DRILL_KEY = 'rk_arch_2027_v4_drills';
+  const WK_KEY = 'rk_arch_2027_16weeks';
+  const ANS_KEY = 'rk_arch_2027_v4_answers';
+  const WRONG_KEY = 'rk_arch_2027_v4_wrongbook';
+  const ES_KEY = 'rk_arch_2027_essay_draft';
+  const TS_KEY = 'rk_arch_2027_v5_timestamps';
+  const CFG_KEY = 'rk_arch_2027_v5_synccfg';
+
+  let drillState = {}, wkState = {}, answers = {}, wrongSet = {}, essayDraft = { title: '', abs: '', body: '' }, tsMap = {};
+  let syncCfg = { gistToken: '', gistId: '', customUrl: '', customKey: '', autoSync: true };
+
+  function loadLocalState() {
+    try {
+      drillState = JSON.parse(localStorage.getItem(DRILL_KEY) || '{}');
+      wkState = JSON.parse(localStorage.getItem(WK_KEY) || '{}');
+      answers = JSON.parse(localStorage.getItem(ANS_KEY) || '{}');
+      wrongSet = JSON.parse(localStorage.getItem(WRONG_KEY) || '{}');
+      const savedEs = JSON.parse(localStorage.getItem(ES_KEY) || 'null');
+      if (savedEs) essayDraft = savedEs;
+      tsMap = JSON.parse(localStorage.getItem(TS_KEY) || '{}');
+      const savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (savedCfg) syncCfg = Object.assign(syncCfg, savedCfg);
+    } catch (e) {}
+  }
+  loadLocalState();
+
+  function persistAllLocal() {
+    try {
+      localStorage.setItem(DRILL_KEY, JSON.stringify(drillState));
+      localStorage.setItem(WK_KEY, JSON.stringify(wkState));
+      localStorage.setItem(ANS_KEY, JSON.stringify(answers));
+      localStorage.setItem(WRONG_KEY, JSON.stringify(wrongSet));
+      localStorage.setItem(ES_KEY, JSON.stringify(essayDraft));
+      localStorage.setItem(TS_KEY, JSON.stringify(tsMap));
+      localStorage.setItem(CFG_KEY, JSON.stringify(syncCfg));
+    } catch (e) {}
+  }
+
+  function touchTs(ns, key) {
+    tsMap[ns + ':' + key] = Date.now();
+  }
+
+  function exportSnapshot() {
+    return {
+      schema: 'rk_arch_sync_v5',
+      exportedAt: Date.now(),
+      drillState,
+      wkState,
+      answers,
+      wrongSet,
+      essayDraft,
+      tsMap
+    };
+  }
+
+  function mergeSnapshot(remote) {
+    if (!remote || remote.schema !== 'rk_arch_sync_v5') return false;
+    const rTs = remote.tsMap || {};
+
+    function mergeDict(ns, localObj, remoteObj, allowDelete) {
+      const keys = new Set([...Object.keys(localObj || {}), ...Object.keys(remoteObj || {})]);
+      keys.forEach(k => {
+        const tk = ns + ':' + k;
+        const lt = tsMap[tk] || 0;
+        const rt = rTs[tk] || 1; // legacy untimestamped remote items get 1 > 0 if local never touched
+        if (rt > lt) {
+          if (remoteObj && remoteObj[k] !== undefined) {
+            localObj[k] = remoteObj[k];
+          } else if (allowDelete) {
+            delete localObj[k];
+          }
+          tsMap[tk] = rt;
+        }
+      });
+    }
+
+    mergeDict('drill', drillState, remote.drillState || {}, true);
+    mergeDict('wk', wkState, remote.wkState || {}, true);
+    mergeDict('ans', answers, remote.answers || {}, true);
+    mergeDict('wrong', wrongSet, remote.wrongSet || {}, true);
+
+    const lEsT = tsMap['essay:draft'] || 0;
+    const rEsT = rTs['essay:draft'] || 0;
+    if (rEsT > lEsT && remote.essayDraft) {
+      essayDraft = remote.essayDraft;
+      tsMap['essay:draft'] = rEsT;
+      document.getElementById('es-title').value = essayDraft.title || '';
+      document.getElementById('es-abs').value = essayDraft.abs || '';
+      document.getElementById('es-body').value = essayDraft.body || '';
+    }
+
+    persistAllLocal();
+    renderDrills();
+    renderWeeks();
+    renderQuiz();
+    updateCounts(false);
+    return true;
+  }
+
+  // Cloud Sync Engine (GitHub Private Gist + Custom Worker KV + Auto Debounce)
+  const syncDot = document.getElementById('sync-dot');
+  const syncTxt = document.getElementById('sync-status-txt');
+  const syncMsg = document.getElementById('sync-msg');
+  let syncTimer = null;
+
+  function hasCloudConfigured() {
+    return Boolean((syncCfg.customUrl && syncCfg.customUrl.trim()) || (syncCfg.gistToken && syncCfg.gistId));
+  }
+
+  function setSyncBadge(state, text) {
+    syncDot.className = 'sync-dot ' + (state === 'ok' ? 'ok' : state === 'pend' ? 'pend' : state === 'err' ? 'err' : '');
+    syncTxt.textContent = text;
+  }
+
+  function scheduleAutoSync() {
+    persistAllLocal();
+    if (!hasCloudConfigured() || !syncCfg.autoSync) return;
+    setSyncBadge('pend', '待同步...');
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { runCloudSync(true); }, 1800);
+  }
+
+  async function runCloudSync(silent) {
+    if (!hasCloudConfigured()) {
+      if (!silent) syncMsg.textContent = '请先配置方式 A（GitHub Gist Token + Gist ID）或方式 B（自定义同步 URL），或直接使用下方方式 C 微信同步码！';
+      return;
+    }
+    setSyncBadge('pend', '正在云同步...');
+    try {
+      if (syncCfg.customUrl && syncCfg.customUrl.trim()) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (syncCfg.customKey) headers['Authorization'] = 'Bearer ' + syncCfg.customKey.trim();
+        const rGet = await fetch(syncCfg.customUrl.trim(), { method: 'GET', headers });
+        if (rGet.ok) {
+          const rem = await rGet.json();
+          if (rem && rem.schema === 'rk_arch_sync_v5') mergeSnapshot(rem);
+        }
+        const rPut = await fetch(syncCfg.customUrl.trim(), {
+          method: 'PUT', headers, body: JSON.stringify(exportSnapshot())
+        });
+        if (!rPut.ok) throw new Error('自定义接口写入返回 HTTP ' + rPut.status);
+      } else {
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + syncCfg.gistToken.trim()
+        };
+        const url = 'https://api.github.com/gists/' + encodeURIComponent(syncCfg.gistId.trim());
+        const rGet = await fetch(url, { headers });
+        if (!rGet.ok) throw new Error('读取 Gist 失败 (HTTP ' + rGet.status + ')，请检查 Token 与 Gist ID');
+        const gData = await rGet.json();
+        const fObj = gData.files && gData.files['ruankao_2027_sync.json'];
+        if (fObj && fObj.content) {
+          try { mergeSnapshot(JSON.parse(fObj.content)); } catch (e) {}
+        }
+        const rPatch = await fetch(url, {
+          method: 'PATCH',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+          body: JSON.stringify({
+            description: '2027 软考系统架构设计师 手机+Mac 多端进度同步仓',
+            files: { 'ruankao_2027_sync.json': { content: JSON.stringify(exportSnapshot(), null, 2) } }
+          })
+        });
+        if (!rPatch.ok) throw new Error('更新 Gist 失败 (HTTP ' + rPatch.status + ')');
+      }
+      const nowStr = new Date().toLocaleTimeString();
+      setSyncBadge('ok', '云端已同步 ' + nowStr);
+      syncMsg.textContent = '✅ 双向云同步成功（' + nowStr + '）！手机与 Mac 的刷题、错题本、打卡及论文草稿已完全对齐。';
+    } catch (err) {
+      setSyncBadge('err', '离线暂存本机');
+      syncMsg.textContent = '⚠️ 云端暂不可达（本地进度已 100% 安全保存，联网后将自动合并）：' + err.message;
+    }
+  }
+
+  // Populate sync form inputs & check URL hash pairing (#pair=...)
+  function initSyncUI() {
+    if (location.hash && location.hash.startsWith('#pair=')) {
+      try {
+        const raw = decodeURIComponent(escape(atob(location.hash.slice(6))));
+        const parsed = JSON.parse(raw);
+        if (parsed.gistToken || parsed.customUrl) {
+          syncCfg = Object.assign(syncCfg, parsed);
+          persistAllLocal();
+          history.replaceState(null, '', location.pathname + location.search);
+          syncMsg.textContent = '🎉 手机一键扫码/链接配对成功！正在拉取云端进度...';
+        }
+      } catch (e) {}
+    }
+    document.getElementById('gist-token').value = syncCfg.gistToken || '';
+    document.getElementById('gist-id').value = syncCfg.gistId || '';
+    document.getElementById('custom-sync-url').value = syncCfg.customUrl || '';
+    document.getElementById('custom-sync-key').value = syncCfg.customKey || '';
+    document.getElementById('auto-sync-chk').checked = syncCfg.autoSync !== false;
+    if (hasCloudConfigured()) {
+      setSyncBadge('ok', '云同步已就绪');
+      runCloudSync(true);
+    }
+  }
+
+  document.getElementById('auto-sync-chk').addEventListener('change', (e) => {
+    syncCfg.autoSync = e.target.checked;
+    persistAllLocal();
+  });
+
+  document.getElementById('create-gist-btn').addEventListener('click', async () => {
+    const tok = document.getElementById('gist-token').value.trim();
+    if (!tok) { syncMsg.textContent = '请先在上方第 1 栏填入 GitHub Gist Token！'; return; }
+    syncMsg.textContent = '正在为你自动创建专属私密 Gist...';
+    try {
+      const resp = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + tok,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: '2027 软考系统架构设计师 手机+Mac 多端进度同步仓',
+          public: false,
+          files: { 'ruankao_2027_sync.json': { content: JSON.stringify(exportSnapshot(), null, 2) } }
+        })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      document.getElementById('gist-id').value = data.id;
+      syncCfg.gistToken = tok;
+      syncCfg.gistId = data.id;
+      persistAllLocal();
+      setSyncBadge('ok', '私密Gist已建好');
+      syncMsg.textContent = '✅ 私密 Gist 创建成功（ID: ' + data.id + '）！点上方「复制手机一键配对链接/配置串」发给手机即可！';
+    } catch (err) {
+      syncMsg.textContent = '❌ 创建失败，请确认 Token 勾选了 gist 权限且网络可访问 api.github.com：' + err.message;
+    }
+  });
+
+  document.getElementById('save-gist-cfg').addEventListener('click', () => {
+    syncCfg.gistToken = document.getElementById('gist-token').value.trim();
+    syncCfg.gistId = document.getElementById('gist-id').value.trim();
+    persistAllLocal();
+    runCloudSync(false);
+  });
+
+  document.getElementById('save-custom-cfg').addEventListener('click', () => {
+    syncCfg.customUrl = document.getElementById('custom-sync-url').value.trim();
+    syncCfg.customKey = document.getElementById('custom-sync-key').value.trim();
+    persistAllLocal();
+    runCloudSync(false);
+  });
+
+  document.getElementById('sync-now-btn').addEventListener('click', () => runCloudSync(false));
+
+  // Apple iCloud Drive Direct File Sync (Mac FileSystemHandle + iOS Web Share / Files Picker)
+  let icloudHandle = null;
+  document.getElementById('icloud-save-btn').addEventListener('click', async () => {
+    const jsonStr = JSON.stringify(exportSnapshot(), null, 2);
+    const fname = 'ruankao_sync_progress.json';
+    try {
+      // 1. Mobile iOS Safari Web Share sheet -> "存储到“文件”(iCloud云盘)"
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile && navigator.canShare) {
+        const file = new File([jsonStr], fname, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: '软考进度同步档' });
+          setSyncBadge('ok', '已存iCloud');
+          syncMsg.textContent = '✅ 已唤起系统分享，选择「存储到“文件” → iCloud云盘 → 文稿 → 软考目录」替换 ruankao_sync_progress.json 即可同步回 Mac！';
+          return;
+        }
+      }
+      // 2. Desktop Chrome/Edge File System Access API (direct overwrite in iCloud folder!)
+      if (window.showSaveFilePicker) {
+        if (!icloudHandle) {
+          icloudHandle = await window.showSaveFilePicker({
+            suggestedName: fname,
+            types: [{ description: 'JSON Sync Archive', accept: { 'application/json': ['.json'] } }]
+          });
+        }
+        const writable = await icloudHandle.createWritable();
+        await writable.write(jsonStr);
+        await writable.close();
+        setSyncBadge('ok', 'iCloud已同步');
+        syncMsg.textContent = '✅ 已直接写入 iCloud 云盘同步档 ruankao_sync_progress.json！手机端在「文件 → iCloud云盘」选择该文件即可秒级合并。';
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    // Fallback download
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    a.click();
+    setSyncBadge('ok', '已导出同步档');
+    syncMsg.textContent = '✅ 已导出 ruankao_sync_progress.json，存入 iCloud 云盘即可跨设备读取合并。';
+  });
+
+  const icloudFileIn = document.getElementById('icloud-file-in');
+  document.getElementById('icloud-load-btn').addEventListener('click', () => icloudFileIn.click());
+  icloudFileIn.addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const txt = await f.text();
+      const snap = JSON.parse(txt);
+      if (mergeSnapshot(snap)) {
+        setSyncBadge('ok', 'iCloud合并完成');
+        syncMsg.textContent = '🎉 从 iCloud 云盘存档（' + f.name + '）双向智能合并成功！错题本、刷题记录、打卡与论文草稿已全部对齐。';
+      } else {
+        syncMsg.textContent = '⚠️ 所选 JSON 文件不是有效的软考 v5 同步档。';
+      }
+    } catch (err) {
+      syncMsg.textContent = '❌ 读取同步档失败：' + err.message;
+    }
+    icloudFileIn.value = '';
+  });
+
+  document.getElementById('copy-pair-btn').addEventListener('click', async () => {
+    if (!hasCloudConfigured()) {
+      syncMsg.textContent = '请先保存方式 A 或方式 B 的云同步配置，再生成手机配对链接！';
+      return;
+    }
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+      gistToken: syncCfg.gistToken, gistId: syncCfg.gistId,
+      customUrl: syncCfg.customUrl, customKey: syncCfg.customKey
+    }))));
+    const baseUrl = location.protocol.startsWith('http') ? (location.origin + location.pathname) : 'PAIR_CFG:';
+    const pairStr = baseUrl.startsWith('http') ? (baseUrl + '#pair=' + payload) : ('PAIR_CFG:' + payload);
+    document.getElementById('sync-code-box').value = pairStr;
+    try { await navigator.clipboard.writeText(pairStr); } catch (e) {}
+    syncMsg.textContent = baseUrl.startsWith('http')
+      ? '📱 已复制「手机一键配对专属链接」！发到手机微信并在手机浏览器打开一次，手机端即自动完成云同步绑定！'
+      : '📱 已复制「云同步配对口令（PAIR_CFG:...）」！在手机端打开网页 → 云同步舱 → 粘贴到下方框点击“合并导入”即可自动绑定云同步！';
+  });
+
+  document.getElementById('export-code-btn').addEventListener('click', async () => {
+    const code = 'RK_SYNC_V5:' + btoa(unescape(encodeURIComponent(JSON.stringify(exportSnapshot()))));
+    document.getElementById('sync-code-box').value = code;
+    try { await navigator.clipboard.writeText(code); } catch (e) {}
+    syncMsg.textContent = '📤 已生成并复制当前全量进度同步码！发到微信「文件传输助手」，在另一台设备粘贴点击导入即刻合并！';
+  });
+
+  document.getElementById('import-code-btn').addEventListener('click', () => {
+    const raw = document.getElementById('sync-code-box').value.trim();
+    if (!raw) { syncMsg.textContent = '请先在下方文本框粘贴同步码或 PAIR_CFG 配对口令！'; return; }
+    try {
+      if (raw.startsWith('PAIR_CFG:') || raw.includes('#pair=')) {
+        const b64 = raw.includes('#pair=') ? raw.split('#pair=')[1] : raw.slice(9);
+        const cfg = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        syncCfg = Object.assign(syncCfg, cfg);
+        persistAllLocal();
+        initSyncUI();
+        syncMsg.textContent = '🎉 云同步配对配置导入成功，正在同步云端最新进度...';
+        return;
+      }
+      const b64 = raw.startsWith('RK_SYNC_V5:') ? raw.slice(11) : raw;
+      const snap = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (mergeSnapshot(snap)) {
+        syncMsg.textContent = '✅ 进度同步码智能合并成功！答题、错题本、打卡与论文草稿已无损更新。';
+      }
+    } catch (e) {
+      syncMsg.textContent = '❌ 同步码格式解析失败，请确认完整复制了整段字符串。';
+    }
+  });
+
+  // Auto-pull when returning to foreground on mobile
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && hasCloudConfigured() && syncCfg.autoSync) {
+      runCloudSync(true);
+    }
+  });
+
+  // 1. Drills & 16-week checklist
+  const drills = [
+    ['d1', '【手算必练 1】拿白纸闭卷独立算完《12册练习册》15 道机考计算真题卡（位示图/海明码/CRC/Cache/信息熵/运筹学）达 14/15 正确'],
+    ['d2', '【真题刷透 2】限时 90 分钟完成本工作台【A 卷：核心母题标准卷 75 题】，总分稳定 ≥ 52 分且清零错题本'],
+    ['d3', '【真题刷透 3】限时 90 分钟完成本工作台【B 卷：2024–2026 机考历年真题精选卷 75 题】，总分稳定 ≥ 52 分且清零错题本'],
+    ['d4', '【案例手敲 4】闭卷敲完 2 道【必做第 1 题真题】（卷1 ATAM敏感权衡点 + 卷6 2025解释器风格与质量属性六要素），估分均 ≥ 18/25'],
+    ['d5', '【案例手敲 5】闭卷敲完【卷2 车规RTOS优先级反转与双通道】+【卷7 AES-GCM安全与六边形RAG幻觉治理】，估分均 ≥ 19/25'],
+    ['d6', '【案例手敲 6】闭卷敲完【卷3 Redis穿透雪崩双写一致】+【卷8 5亿订单主从延迟与分片基因法】，背熟《12册》8大找茬反模式'],
+    ['d7', '【论文盲打 7】在 120min 论文舱关闭参考稿，各用 75 分钟完整盲打敲完【母版1 车规双通道】、【母版2 EDA归因】、【母版3 数据湖仓】'],
+    ['d8', '【变形嫁接 8】用 30 分钟完成 3 道 2026 新潮论文题（《六边形架构》《RAG与幻觉治理》《高并发分流减压兜底》）的 300 字摘要速写']
+  ];
+
+  function renderDrills() {
+    let cnt = 0;
+    const el = document.getElementById('drill-list');
+    el.innerHTML = drills.map(([id, txt]) => {
+      const ck = Boolean(drillState[id]);
+      if (ck) cnt++;
+      return `<label class="wk-item ${ck ? 'done' : ''}"><input type="checkbox" data-dr="${id}" ${ck ? 'checked' : ''}><span>${txt}</span></label>`;
+    }).join('');
+    document.getElementById('drill-stat').textContent = `${cnt} / ${drills.length} 项已达标`;
+    document.getElementById('drill-bar').style.width = (cnt / drills.length * 100) + '%';
+    el.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+      drillState[inp.dataset.dr] = inp.checked;
+      touchTs('drill', inp.dataset.dr);
+      renderDrills();
+      scheduleAutoSync();
+    }));
+  }
+
+  const weeks = [
+    ['w1', '第 1 周：计算机组成、流水线、Cache 组相联位宽、海明码、CRC 异或除与阿姆达尔定律（02/06/12册）'],
+    ['w2', '第 2 周：【王牌主场】嵌入式 RTOS 抢占调度(RMS/EDF)、优先级反转 PIP/PCP、AUTOSAR 与 TSN（02/03册）'],
+    ['w3', '第 3 周：操作系统位示图 Bitmap、Petri 网、PV 前趋图、银行家防死锁、页表转换与电梯移臂（06/11/12册）'],
+    ['w4', '第 4 周：串并联/TMR可靠度 + 运筹学(关键路径/线性规划/最小生成树/EMV) + 决策树信息熵 + 知识产权法（06/12册）'],
+    ['w5', '第 5 周：数据库候选码闭包、1NF~BCNF、CAP/BASE、主从复制延迟与分库分表「基因法」（02/11册）'],
+    ['w6', '第 6 周：计算机网络分层攻击、HTTP/3 QUIC、IPv6、AES-GCM 禁 ECB、国密 SM2/3/4/9 与零信任（08/11册）'],
+    ['w7', '第 7 周：软件开发模型(螺旋风险/RUP细化基线/McCabe环路复杂度)、ABSD/DSSA、BCE 类与 GoF 23 模式（07册）'],
+    ['w8', '第 8 周：【必做案例第1题】质量属性场景六要素、解释器 vs 面向对象、黑板多 Agent 与 ATAM 权衡点（03/11册）'],
+    ['w9', '第 9 周：六边形架构(端口与适配器)、微服务绞杀者重构、K8s/Service Mesh · 【3月中下旬完成浙江考区报名！】'],
+    ['w10', '第 10 周：RAG 幻觉治理、湖仓一体与 Serverless · 【直传 3 份成品 PDF 0元提交个人 R11 软著！】（05/11册）'],
+    ['w11', '第 11 周：完成【A卷 75题】限时模考 + 在案例批改舱闭卷手敲卷1、卷2、卷3、卷6 四套大题'],
+    ['w12', '第 12 周：完成【B卷 2024–2026历年真题 75题】限时模考 + 手敲卷4、卷5、卷7、卷8 四套大题'],
+    ['w13', '第 13 周：机考论文舱闭卷盲打完【母版1 安全关键实时系统】与【母版2 事件驱动与AIOps归因平台】'],
+    ['w14', '第 14 周：机考论文舱闭卷盲打完【母版3 湖仓一体数据湖】并速练【母版5 RAG幻觉治理与六边形架构】'],
+    ['w15', '第 15 周：点击【错题本】清零 150 题全部错题 + 完成《12册》15 道白纸手算卡二刷满分'],
+    ['w16', '第 16 周：手机通勤背熟《10册急救包》14公式+30对子 → 5月下旬通关 → 8月按《09册》拿E类15万租补+退个税！']
+  ];
+
+  function renderWeeks() {
+    let cnt = 0;
+    const el = document.getElementById('wk-list');
+    el.innerHTML = weeks.map(([id, txt]) => {
+      const ck = Boolean(wkState[id]);
+      if (ck) cnt++;
+      return `<label class="wk-item ${ck ? 'done' : ''}"><input type="checkbox" data-wk="${id}" ${ck ? 'checked' : ''}><span>${txt}</span></label>`;
+    }).join('');
+    document.getElementById('wk-stat').textContent = `${cnt} / ${weeks.length} 周已完成 (${Math.round(cnt/weeks.length*100)}%)`;
+    document.getElementById('wk-bar').style.width = (cnt / weeks.length * 100) + '%';
+    el.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+      wkState[inp.dataset.wk] = inp.checked;
+      touchTs('wk', inp.dataset.wk);
+      renderWeeks();
+      scheduleAutoSync();
+    }));
+  }
+
+  // 2. Quiz 150Q
+  const paperSel = document.getElementById('paper-sel');
+  const catFilter = document.getElementById('cat-filter');
+  let wrongOnly = false;
+  const wrongBtn = document.getElementById('wrong-only-btn');
+
+  function getActivePool() {
+    const p = paperSel.value;
+    if (p === 'A') return paperA;
+    if (p === 'B') return paperB;
+    return allQuestions;
+  }
+
+  function rebuildCatOptions() {
+    const pool = getActivePool();
+    const prev = catFilter.value || 'ALL';
+    const cats = ['ALL', ...Array.from(new Set(pool.map(q => q.cat)))];
+    catFilter.innerHTML = cats.map(c =>
+      `<option value="${c}">${c === 'ALL' ? `全部模块 (${pool.length}题)` : `${c} (${pool.filter(q=>q.cat===c).length}题)`}</option>`
+    ).join('');
+    if (cats.includes(prev)) catFilter.value = prev;
+  }
+
+  function renderQuiz() {
+    const box = document.getElementById('quiz-box');
+    if (!bankHydrated || allQuestions.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center;color:var(--accent);font-weight:700">⚡ 正在从加速节点加载 150 道真题库（首次约 1–3 秒，缓存后永久秒开）...</div>`;
+      return;
+    }
+    const pool = getActivePool();
+    let right = 0, doneCnt = 0;
+    const catTotals = {}, catRight = {}, catDone = {};
+
+    pool.forEach(item => {
+      catTotals[item.cat] = (catTotals[item.cat] || 0) + 1;
+      catRight[item.cat] = catRight[item.cat] || 0;
+      catDone[item.cat] = catDone[item.cat] || 0;
+      const ans = answers[item.gid];
+      if (ans !== undefined) {
+        doneCnt++;
+        catDone[item.cat]++;
+        if (ans === item.ans) {
+          right++;
+          catRight[item.cat]++;
+        }
+      }
+    });
+
+    const passTarget = Math.round(pool.length * 0.6);
+    const totalWrongCount = Object.keys(wrongSet).filter(k => wrongSet[k]).length;
+    const scEl = document.getElementById('quiz-score');
+    scEl.textContent = `${right} / ${pool.length} 分 (已答${doneCnt}${right >= passTarget ? '·过线!' : ''})`;
+    scEl.className = right >= passTarget ? 'tag' : 'tag warn';
+    wrongBtn.textContent = wrongOnly ? `返回试卷 (错题${totalWrongCount})` : `错题本 (${totalWrongCount})`;
+
+    document.getElementById('mod-stats').innerHTML = Object.keys(catTotals).map(c => {
+      const tot = catTotals[c], r = catRight[c], d = catDone[c];
+      const pct = Math.round((r / tot) * 100);
+      return `<div class="mod-box">
+        <div style="display:flex;justify-content:space-between;font-weight:700">
+          <span>${c}</span><span style="color:${pct>=60?'var(--accent)':'var(--muted)'}">${r}/${tot} (已答${d})</span>
+        </div>
+        <div class="ptrack"><div class="pfill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+
+    const selCat = catFilter.value;
+    const sourceList = wrongOnly ? allQuestions : pool;
+    const visible = sourceList.filter(item => {
+      if (wrongOnly && !wrongSet[item.gid]) return false;
+      if (selCat !== 'ALL' && item.cat !== selCat) return false;
+      return true;
+    });
+
+    if (visible.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">当前筛选条件下暂无题目（你的错题本已清空！）</div>`;
+      return;
+    }
+
+    box.innerHTML = visible.map(item => {
+      const picked = answers[item.gid];
+      const answered = picked !== undefined;
+      const inWrong = Boolean(wrongSet[item.gid]);
+      const optsHtml = item.opts.map((ot, oi) => {
+        let cls = 'opt-btn';
+        if (answered) {
+          if (oi === item.ans) cls += ' correct';
+          else if (oi === picked) cls += ' wrong';
+        }
+        return `<button type="button" class="${cls}" data-gid="${item.gid}" data-oi="${oi}">${ot}</button>`;
+      }).join('');
+      return `<div class="q-card">
+        <div class="q-head">
+          <div class="q-title"><span class="tag" style="margin-right:6px">${item.paper}卷</span>${item.q}</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="tag">${item.cat}</span>
+            <button type="button" class="btn" style="padding:3px 8px;font-size:11.5px" data-star="${item.gid}">${inWrong ? '★ 移出' : '☆ 收藏'}</button>
+          </div>
+        </div>
+        <div class="opts">${optsHtml}</div>
+        ${answered ? `<div class="q-exp"><strong>真题解析：</strong>${item.exp}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    const byGid = {};
+    allQuestions.forEach(q => { byGid[q.gid] = q; });
+
+    box.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const gid = btn.dataset.gid, oi = Number(btn.dataset.oi);
+        if (answers[gid] === undefined) {
+          answers[gid] = oi;
+          touchTs('ans', gid);
+          if (oi !== byGid[gid].ans) {
+            wrongSet[gid] = true;
+            touchTs('wrong', gid);
+          }
+          renderQuiz();
+          scheduleAutoSync();
+        }
+      });
+    });
+
+    box.querySelectorAll('button[data-star]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const gid = btn.dataset.star;
+        if (wrongSet[gid]) delete wrongSet[gid];
+        else wrongSet[gid] = true;
+        touchTs('wrong', gid);
+        renderQuiz();
+        scheduleAutoSync();
+      });
+    });
+  }
+
+  paperSel.addEventListener('change', () => { wrongOnly = false; rebuildCatOptions(); renderQuiz(); });
+  catFilter.addEventListener('change', renderQuiz);
+  wrongBtn.addEventListener('click', () => { wrongOnly = !wrongOnly; renderQuiz(); });
+
+  let qSecLeft = 5700, qtHandle = null;
+  const qtDisp = document.getElementById('q-timer-disp');
+  const qtBtn = document.getElementById('q-timer-btn');
+  function fmtTime(s) {
+    const m = Math.floor(s / 60), r = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+  }
+  qtBtn.addEventListener('click', () => {
+    if (qtHandle) { clearInterval(qtHandle); qtHandle = null; qtBtn.textContent = '继续'; return; }
+    qtBtn.textContent = '暂停';
+    qtHandle = setInterval(() => {
+      if (qSecLeft > 0) { qSecLeft--; qtDisp.textContent = fmtTime(qSecLeft); }
+      else { clearInterval(qtHandle); qtHandle = null; qtBtn.textContent = '到时'; }
+    }, 1000);
+  });
+
+  document.getElementById('quiz-reset').addEventListener('click', () => {
+    getActivePool().forEach(q => {
+      delete answers[q.gid];
+      touchTs('ans', q.gid);
+    });
+    if (qtHandle) { clearInterval(qtHandle); qtHandle = null; }
+    qSecLeft = 5700; qtDisp.textContent = '95:00'; qtBtn.textContent = '计时';
+    renderQuiz();
+    scheduleAutoSync();
+  });
+
+  // 3. 8 Cases
+  const caseSel = document.getElementById('case-sel');
+  caseSel.innerHTML = allCases.map((c, i) => `<option value="${i}">${c.title}</option>`).join('');
+  const caseStem = document.getElementById('case-stem');
+  const caseQs = document.getElementById('case-questions');
+  const caseRep = document.getElementById('case-report');
+
+  function renderCase() {
+    if (!bankHydrated || allCases.length === 0) {
+      caseStem.innerHTML = `<div style="text-align:center;color:var(--accent);font-weight:700">⚡ 正在从加速节点加载 8 套历年案例真题库...</div>`;
+      caseQs.innerHTML = '';
+      return;
+    }
+    const c = allCases[Number(caseSel.value) || 0];
+    caseStem.innerHTML = `<div style="font-weight:700;font-size:15px;margin-bottom:6px;color:var(--accent)">${c.title}</div>${c.stem}`;
+    caseQs.innerHTML = c.subs.map((s, idx) => `
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px">${s.q}</div>
+        <textarea rows="4" id="case-ans-${idx}" placeholder="在此按 1. ...；2. ... 分点输入作答..."></textarea>
+      </div>
+    `).join('');
+    caseRep.hidden = true;
+  }
+  caseSel.addEventListener('change', renderCase);
+
+  document.getElementById('case-fill-demo').addEventListener('click', () => {
+    const c = allCases[Number(caseSel.value)];
+    c.subs.forEach((s, idx) => { document.getElementById(`case-ans-${idx}`).value = s.model; });
+  });
+
+  document.getElementById('case-grade-btn').addEventListener('click', () => {
+    const c = allCases[Number(caseSel.value)];
+    let totalEarned = 0;
+    const blocks = c.subs.map((s, idx) => {
+      const rawTxt = (document.getElementById(`case-ans-${idx}`).value || '').toLowerCase();
+      let subScore = 0;
+      const chips = s.rubric.map(r => {
+        const hit = r.keys.some(k => rawTxt.includes(k.toLowerCase()));
+        if (hit) subScore += r.weight;
+        return `<span class="kw-chip ${hit ? 'kw-hit' : 'kw-miss'}">${hit ? '✓ 已命中' : '✗ 漏答'}：${r.label} (+${r.weight}分)</span>`;
+      }).join('');
+      totalEarned += subScore;
+      return `<div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+        <div style="font-weight:700">第 ${idx+1} 问估分：<span style="color:var(--accent)">${subScore} / ${s.pts} 分</span></div>
+        <div style="margin:6px 0">${chips}</div>
+        <div style="font-size:13px;background:var(--subtle);padding:9px 12px;border-radius:7px;margin-top:6px"><strong>满分标准答案对照：</strong>${s.model}</div>
+      </div>`;
+    }).join('');
+
+    const passBadge = totalEarned >= 15
+      ? `<span class="tag" style="font-size:13.5px;padding:4px 11px">估分 ${totalEarned} / 25 分（已过合格线！）</span>`
+      : `<span class="tag warn" style="font-size:13.5px;padding:4px 11px">估分 ${totalEarned} / 25 分（补齐红色漏答词冲 18+）</span>`;
+    caseRep.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <strong>阅卷采分词自动批改报告</strong>${passBadge}
+    </div>${blocks}`;
+    caseRep.hidden = false;
+  });
+
+  // 4. Essay Simulator
+  const outlines = [
+    `<strong>【母版1 骨架 · 高可靠/嵌入式实时/SOA】</strong><br>• 零拷贝无锁共享内存(&lt;0.15ms)+PIP优先级继承；<br>• Doer-Checker双通道+Kamm摩擦圆与1.2s预测CBF护栏(越界0%)；<br>• 多级看门狗驱动三级MRM优雅降级。`,
+    `<strong>【母版2 骨架 · 2025H1《事件驱动EDA》&amp; 2026H2《AIOps》】</strong><br>• source+SHA256内容指纹双层幂等Inbox削峰(过滤68%重复)；<br>• WAL立即事务+DAG门控+240s有界租约崩溃自愈；<br>• 权限分离+Outbox参数摘要哈希绑定审批。`,
+    `<strong>【母版3 骨架 · 2026H2《数据湖》&amp; 多源大数据】</strong><br>• 四级漏斗剪枝管道-过滤器(CPU先算动力学粗筛砍75%无效GPU)；<br>• Apache Iceberg列式指标+原始大文件HTTP Range字节偏移直读；<br>• 写时复制Snapshot时间旅行零拷贝复现训练集。`,
+    `<strong>【母版4 骨架 · 2024H1《微服务》&amp; 高并发分流减压兜底】</strong><br>• 车端128MB内存环形黑匣子+OSS预签名直传分流(流量降78%)；<br>• 绞杀者模式+反腐层ACL拆DDD四微服务+Kafka与K8s HPA弹性；<br>• 熔断器快速降级+事务消息幂等最终一致。`,
+    `<strong>【母版5 骨架 · 2026H1《六边形架构》&amp; 2026H2《RAG/幻觉治理》】</strong><br>• 六边形核心领域与驱动/被驱动端口适配器隔离(纯内存秒跑110+单测)；<br>• 语义分块+BM25与稠密向量RRF+Rerank混合RAG；<br>• 确定性物理工具前置锚定+Citation溯源+后置符号表护栏(准确率94.6%)。`
+  ];
+
+  const tplSel = document.getElementById('tpl-sel');
+  const tplBox = document.getElementById('tpl-outline');
+  function updateTpl() { tplBox.innerHTML = outlines[Number(tplSel.value)]; }
+  tplSel.addEventListener('change', updateTpl);
+
+  const esTitle = document.getElementById('es-title');
+  const esAbs = document.getElementById('es-abs');
+  const esBody = document.getElementById('es-body');
+  if (essayDraft.title) esTitle.value = essayDraft.title;
+  if (essayDraft.abs) esAbs.value = essayDraft.abs;
+  if (essayDraft.body) esBody.value = essayDraft.body;
+
+  function countChars(s) { return (s || '').replace(/\s+/g, '').length; }
+  function updateCounts(triggerSync) {
+    const ac = countChars(esAbs.value);
+    const bc = countChars(esBody.value);
+    const ab = document.getElementById('abs-badge');
+    const bb = document.getElementById('body-badge');
+    ab.textContent = `摘要 ${ac} 字 (目标 280–335)`;
+    ab.className = (ac >= 280 && ac <= 340) ? 'tag' : (ac > 340 ? 'tag err' : 'tag warn');
+    bb.textContent = `正文 ${bc} 字 (目标 2200–2650)`;
+    bb.className = (bc >= 2100 && bc <= 2700) ? 'tag' : (bc > 2700 ? 'tag err' : 'tag warn');
+    essayDraft = { title: esTitle.value, abs: esAbs.value, body: esBody.value };
+    if (triggerSync) {
+      touchTs('essay', 'draft');
+      scheduleAutoSync();
+    } else {
+      persistAllLocal();
+    }
+  }
+  [esTitle, esAbs, esBody].forEach(el => el.addEventListener('input', () => updateCounts(true)));
+
+  document.getElementById('load-sample-essay').addEventListener('click', () => {
+    const ex = allEssays[Number(tplSel.value)];
+    if (!ex) return;
+    esTitle.value = ex.title;
+    esAbs.value = ex.abs;
+    esBody.value = ex.body;
+    updateCounts(true);
+  });
+
+  document.getElementById('clear-essay').addEventListener('click', () => {
+    esAbs.value = '';
+    esBody.value = '';
+    updateCounts(true);
+  });
+
+  let secLeft = 7200, tHandle = null;
+  const tDisp = document.getElementById('timer-disp');
+  const tBtn = document.getElementById('timer-btn');
+  tBtn.addEventListener('click', () => {
+    if (tHandle) { clearInterval(tHandle); tHandle = null; tBtn.textContent = '继续计时'; return; }
+    tBtn.textContent = '暂停';
+    tHandle = setInterval(() => {
+      if (secLeft > 0) { secLeft--; tDisp.textContent = fmtTime(secLeft); }
+      else { clearInterval(tHandle); tHandle = null; tBtn.textContent = '时间到'; }
+    }, 1000);
+  });
+  document.getElementById('timer-rst').addEventListener('click', () => {
+    if (tHandle) { clearInterval(tHandle); tHandle = null; }
+    secLeft = 7200; tDisp.textContent = '120:00'; tBtn.textContent = '开始计时';
+  });
+  document.getElementById('export-essay').addEventListener('click', () => {
+    const md = `# ${esTitle.value}\n\n## 摘要\n\n${esAbs.value}\n\n## 正文\n\n${esBody.value}\n`;
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${esTitle.value || '软考架构模拟论文'}.md`;
+    a.click();
+  });
+
+  // 5. Built-in 12-Volume Mobile Reader & Instant Full-Text Search
+  const bookSel = document.getElementById('book-sel');
+  const bookContent = document.getElementById('book-content');
+  const bookSearch = document.getElementById('book-search');
+  const searchRes = document.getElementById('search-results');
+
+  function renderBook() {
+    if (!booksHydrated || BOOKS.length === 0) {
+      bookContent.innerHTML = `<div style="text-align:center;color:var(--accent);font-weight:700">⚡ 正在后台加载 13 册通关百科全书离线数据（加载一次后地铁无网永久秒开）...</div>`;
+      return;
+    }
+    const b = BOOKS[Number(bookSel.value) || 0];
+    if (!b) return;
+    bookContent.innerHTML = b.html;
+  }
+  bookSel.addEventListener('change', () => {
+    searchRes.hidden = true;
+    renderBook();
+  });
+
+  let readerFont = 15;
+  document.getElementById('font-inc').addEventListener('click', () => {
+    readerFont = Math.min(20, readerFont + 1);
+    document.documentElement.style.setProperty('--reader-size', readerFont + 'px');
+  });
+  document.getElementById('font-dec').addEventListener('click', () => {
+    readerFont = Math.max(12, readerFont - 1);
+    document.documentElement.style.setProperty('--reader-size', readerFont + 'px');
+  });
+
+  bookSearch.addEventListener('input', () => {
+    const kw = bookSearch.value.trim();
+    if (kw.length < 2) { searchRes.hidden = true; return; }
+    const low = kw.toLowerCase();
+    const hits = [];
+    BOOKS.forEach((b, idx) => {
+      const pos = b.plain.toLowerCase().indexOf(low);
+      if (pos !== -1) {
+        const start = Math.max(0, pos - 36);
+        const snippet = b.plain.slice(start, pos + kw.length + 54);
+        const escKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hi = snippet.replace(new RegExp(escKw, 'gi'), m => `<mark>${m}</mark>`);
+        hits.push(`<button type="button" class="opt-btn" data-bidx="${idx}" style="margin-top:6px">
+          <strong>【第 ${b.num} 册】${b.title}</strong>
+          <div style="font-size:12.3px;color:var(--muted);margin-top:3px">...${hi}...</div>
+        </button>`);
+      }
+    });
+    searchRes.innerHTML = hits.length
+      ? `<div style="font-size:12.5px;font-weight:700;color:var(--accent)">在 ${hits.length} 册手册中命中“${kw}”（点击直达阅读）：</div>${hits.join('')}`
+      : `<div style="font-size:12.5px;color:var(--muted)">未搜到包含“${kw}”的章节，请尝试更短的核心词（如 SM4、基因法、海明码、租补）。</div>`;
+    searchRes.hidden = false;
+    searchRes.querySelectorAll('button[data-bidx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bookSel.value = btn.dataset.bidx;
+        renderBook();
+        searchRes.hidden = true;
+      });
+    });
+  });
+
+  // Dynamic Hydration Hooks for Split-Chunk Dual-CDN Racing!
+  window.__rkHydrateBank = function() {
+    if (bankHydrated) return;
+    const b3 = window.RK_EXAM_BANK_V3;
+    const b4 = window.RK_EXAM_BANK_V4_EXTRA;
+    if (!b3 || !b4) return;
+    bankHydrated = true;
+    paperA = b3.questions.map((q, i) => Object.assign({}, q, { gid: 'A_' + i, paper: 'A' }));
+    paperB = b4.paperBQuestions.map((q, i) => Object.assign({}, q, { gid: 'B_' + i, paper: 'B' }));
+    allQuestions = paperA.concat(paperB);
+    allCases = b3.cases.concat(b4.extraCases);
+    allEssays = b4.fifthSampleEssay ? b3.sampleEssays.concat([b4.fifthSampleEssay]) : b3.sampleEssays;
+    caseSel.innerHTML = allCases.map((c, i) => `<option value="${i}">${c.title}</option>`).join('');
+    rebuildCatOptions();
+    renderQuiz();
+    renderCase();
+  };
+
+  window.__rkHydrateBooks = function() {
+    if (booksHydrated) return;
+    const bks = window.RK_BOOKS_V5;
+    if (!bks || !bks.length) return;
+    booksHydrated = true;
+    BOOKS = bks;
+    bookSel.innerHTML = BOOKS.map((b, i) => `<option value="${i}">${b.title}</option>`).join('');
+    renderBook();
+  };
+
+  // Register Service Worker when hosted over HTTPS / localhost for full subway offline PWA!
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js?v=53').catch(() => {});
+  }
+
+  renderDrills();
+  renderWeeks();
+  renderQuiz();
+  renderCase();
+  updateTpl();
+  updateCounts(false);
+  renderBook();
+  initSyncUI();
+
+  if (window.RK_EXAM_BANK_V3 && window.RK_EXAM_BANK_V4_EXTRA) window.__rkHydrateBank();
+  if (window.RK_BOOKS_V5) window.__rkHydrateBooks();
+})();
+</script>
+<script>
+(function() {
+  function raceLoad(urls) {
+    urls.forEach(function(u) {
+      var s = document.createElement('script');
+      s.src = u;
+      s.async = true;
+      document.body.appendChild(s);
+    });
+  }
+  var cdnBase = 'https://cdn.jsdelivr.net/gh/whocaresnobody/ruankao-arch-2027-pwa@v5.3/';
+  raceLoad([cdnBase + 'bank_core.js', './bank_core.js?v=53']);
+  setTimeout(function() {
+    raceLoad([cdnBase + 'books_v5.js', './books_v5.js?v=53']);
+  }, 60);
+})();
+</script>
+</body>
+</html>

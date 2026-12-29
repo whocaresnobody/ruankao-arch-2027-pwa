@@ -1,0 +1,16 @@
+{
+  "name": "2027 软考系统架构设计师随身云同步工作台",
+  "short_name": "软考架构2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#133733",
+  "theme_color": "#133733",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "256x256",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
